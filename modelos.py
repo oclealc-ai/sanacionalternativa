@@ -1,7 +1,7 @@
 import uuid
 
 from flask_sqlalchemy   import SQLAlchemy
-from sqlalchemy         import UniqueConstraint, CheckConstraint, func
+from sqlalchemy         import UniqueConstraint, CheckConstraint, Index, func
 from datetime           import date, datetime, timedelta
 
 db = SQLAlchemy()
@@ -588,7 +588,7 @@ class Usuario(db.Model):
 
     __table_args__ = (
         UniqueConstraint('usuario', 'idEmpresa', name='uniq_usuario_empresa'),
-        UniqueConstraint('idEmpresa', 'telefono', name='uq_empresa_telefono'),
+        Index('idx_empresa_telefono', 'idEmpresa', 'telefono'),
     )
 
     def __repr__(self):
