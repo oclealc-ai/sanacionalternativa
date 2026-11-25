@@ -184,7 +184,7 @@ class Cliente(db.Model):
     tokenPush = db.Column(db.String(255), nullable=True)
     estatus = db.Column(db.Enum('Activo', 'Inactivo', 'Bloqueado', 'Baja'), default='Activo')
     faltas = db.Column(db.Integer, default=0)
-    ultima_falta = db.Column(db.DateTime, nullable=True, default=None)
+    ultimaFalta = db.Column(db.DateTime, nullable=True, default=None)
     fechaRegistro = db.Column(db.DateTime, nullable=False, default=datetime.now)
 
     pais  = db.relationship('Pais', backref='clientes')
@@ -198,7 +198,8 @@ class ClienteEmpresa(db.Model):
     saldo = db.Column(db.Numeric(10, 2), nullable=False, default=0.00)
     puntosLealtad = db.Column(db.Numeric(10, 2), nullable=False, default=0.00)
     faltas = db.Column(db.Integer, default=0)
-    ultima_falta = db.Column(db.DateTime, nullable=True, default=None)
+    ultimaFalta = db.Column(db.DateTime, nullable=True, default=None)
+    listaNegra = db.Column(db.Boolean, nullable=False, default=False, server_default=db.text('0'))
 
     # Campos para el control de avisos de citas disponibles
     avisoEnviado = db.Column(db.Boolean, default=False, nullable=False)

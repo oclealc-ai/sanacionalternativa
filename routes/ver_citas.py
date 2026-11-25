@@ -430,14 +430,14 @@ def _guardar_cita_existente(data):
             cliente = reserva.cliente
             if cliente:
                 cliente.faltas = (cliente.faltas or 0) + 1
-                cliente.ultima_falta = ahora
+                cliente.ultimaFalta = ahora
             cliente_empresa = ClienteEmpresa.query.filter_by(
                 idCliente=reserva.idCliente,
                 idEmpresa=id_empresa
             ).first()
             if cliente_empresa:
                 cliente_empresa.faltas = (cliente_empresa.faltas or 0) + 1
-                cliente_empresa.ultima_falta = ahora
+                cliente_empresa.ultimaFalta = ahora
         cita.recalcular_estatus_cita()
         if cita.idEstatus != estatus_anterior:
             # El espacio cambió de estatus por el movimiento de esta reserva (Completa, Disponible, Vencida...)

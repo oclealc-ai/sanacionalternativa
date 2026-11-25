@@ -508,6 +508,14 @@ def acceso_reservar():
         return jsonify(ok=False, error="Horario inválido."), 400
 
     id_emp = id_empresa_sitio()
+    relacion = ClienteEmpresa.query.filter_by(idCliente=cl["id"], idEmpresa=id_emp).first()
+    if relacion and relacion.listaNegra:
+        empresa = Empresa.query.get(id_emp)
+        mensaje = "Para reservar, comunícate directamente con la empresa"
+        if empresa and empresa.telefono:
+            mensaje += f" al {empresa.telefono}"
+        return jsonify(ok=False, error=f"{mensaje}."), 403
+
     expirada = (jsonify(ok=False, sesion_expirada=True,
                         error="Tu sesión expiró. Inicia sesión de nuevo para reservar."), 401)
 
