@@ -26,7 +26,7 @@ from sqlalchemy import and_, or_
 
 import config
 from modelos import (db, Empresa, Cita, EstatusCita, Cliente, ClienteEmpresa, CitaCliente, Pais, Publicidad,
-                     movCuenta, Resena, Usuario, Producto, ProductoUsuario)
+                     movCuenta, Resena, Usuario, Producto, ProductoUsuario, ConfiguracionWhatsapp)
 
 # ----------------------------------------
 # AJUSTES DEL SITIO
@@ -510,10 +510,10 @@ def acceso_reservar():
     id_emp = id_empresa_sitio()
     relacion = ClienteEmpresa.query.filter_by(idCliente=cl["id"], idEmpresa=id_emp).first()
     if relacion and relacion.listaNegra:
-        empresa = Empresa.query.get(id_emp)
+        configuracion_whatsapp = ConfiguracionWhatsapp.query.filter_by(idEmpresa=id_emp).first()
         mensaje = "Para reservar, comunícate directamente con la empresa"
-        if empresa and empresa.telefono:
-            mensaje += f" al {empresa.telefono}"
+        if configuracion_whatsapp and configuracion_whatsapp.telefono:
+            mensaje += f" al {configuracion_whatsapp.telefono}"
         return jsonify(ok=False, error=f"{mensaje}."), 403
 
     expirada = (jsonify(ok=False, sesion_expirada=True,
