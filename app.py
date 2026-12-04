@@ -284,8 +284,8 @@ def obtener_horarios(id_usuario=None, id_producto=None, filtros=None):
         return [], True
 
 
-def _url_imagen_publicidad(imagen):
-    """URL absoluta de la imagen de un anuncio (viene de CitaNet)."""
+def _url_imagen_citanet(imagen):
+    """URL absoluta de una imagen guardada en los archivos estáticos de CitaNet."""
     imagen = (imagen or "").strip()
     if imagen.startswith(("http://", "https://")):
         return imagen
@@ -293,6 +293,39 @@ def _url_imagen_publicidad(imagen):
     if imagen.startswith("static/"):
         imagen = imagen[len("static/"):]
     return PUBLICIDAD_IMG_BASE + imagen
+
+
+@app.template_global()
+def url_imagen_producto(imagen):
+    """Construye la URL pública de una imagen de producto."""
+    imagen = (imagen or "").strip()
+    if imagen and not imagen.startswith(("http://", "https://")):
+        ruta = imagen.lstrip("/")
+        if not ruta.startswith("static/") and "/" not in ruta:
+            imagen = "img/productos/" + ruta
+    return _url_imagen_citanet(imagen)
+
+
+@app.template_filter("precio")
+def precio(valor):
+    if valor is None:
+        return ""
+    valor = float(valor)
+    if valor == 0:
+        return "Sin costo"
+    return f"${valor:,.0f}" if valor.is_integer() else f"${valor:,.2f}"
+
+
+@app.template_filter("duracion")
+def duracion(minutos):
+    if not minutos:
+        return ""
+    horas, minutos = divmod(int(minutos), 60)
+    if horas and minutos:
+        return f"{horas} h {minutos} min"
+    if horas:
+        return f"{horas} h"
+    return f"{minutos} min"
 
 
 def obtener_publicidad():
@@ -320,7 +353,7 @@ def obtener_publicidad():
         )
         return [
             {
-                "imagen": _url_imagen_publicidad(f.imagen),
+                "imagen": _url_imagen_citanet(f.imagen),
                 "descripcion": f.descripcion or "",
                 "url": f.urlPublicidad or "",
             }
@@ -628,9 +661,16 @@ def page_not_found(e):
 @app.route("/")
 @app.route("/index")
 def index():
-    filtros = obtener_filtros(id_empresa_sitio())
+    id_empresa = id_empresa_sitio()
+    filtros = obtener_filtros(id_empresa)
     especialistas, servicios = filtros
     horarios_por_dia, error_horarios = obtener_horarios(filtros=filtros)
+    productos = (
+        Producto.query
+        .filter_by(idEmpresa=id_empresa, activo=True)
+        .order_by(Producto.nombre)
+        .all()
+    )
     paises = []
     if not session.get("cliente"):
         try:   # lista de países para el alta (la misma que usa CitaNet)
@@ -640,6 +680,7 @@ def index():
             logger.exception("No se pudo cargar la lista de países.")
     return render_template(
         "index.html",
+        productos=productos,
         horarios_por_dia=horarios_por_dia,
         error_horarios=error_horarios,
         especialistas=especialistas,
