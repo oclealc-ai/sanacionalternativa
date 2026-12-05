@@ -26,14 +26,15 @@ from sqlalchemy import and_, or_
 
 import config
 from modelos import (db, Empresa, Cita, EstatusCita, Cliente, ClienteEmpresa, CitaCliente, Pais, Publicidad,
-                     movCuenta, Resena, Usuario, Producto, ProductoUsuario, ConfiguracionWhatsapp)
+                     movCuenta, Resena, Usuario, Producto, ProductoUsuario, ConfiguracionWhatsapp,
+                     ConfiguracionPagina)
 
 # ----------------------------------------
 # AJUSTES DEL SITIO
 # ----------------------------------------
 SLUG_EMPRESA     = "ac3785dd"             # Empresa "Sanación Alternativa" en CitaNet
 # Los horarios se filtran por especialista desde la página (usuarios tipo 'staff' de la empresa).
-DIAS_ADELANTE    = 14                     # Cuántos días hacia adelante se consultan
+DIAS_ADELANTE    = 15                     # Valor predeterminado si no hay configuración por empresa
 ZONA_HORARIA     = "America/Mexico_City"  # Las citas se guardan en hora local
 
 # CitaNet corre en el mismo servidor (gunicorn en 127.0.0.1:5001). Este sitio le pide
@@ -231,6 +232,8 @@ def obtener_horarios(id_usuario=None, id_producto=None, filtros=None):
             logger.error("No se encontró el estatus 'Disponible' para consultar horarios.")
             return [], True
 
+        configuracion_pagina = ConfiguracionPagina.query.filter_by(idEmpresa=id_empresa).first()
+        dias_adelante = configuracion_pagina.diasDisponibilidad if configuracion_pagina else DIAS_ADELANTE
         especialistas, servicios = filtros if filtros is not None else obtener_filtros(id_empresa)
         nombres = {e["id"]: e["nombre"] for e in especialistas}
         if not nombres:
@@ -261,7 +264,7 @@ def obtener_horarios(id_usuario=None, id_producto=None, filtros=None):
                 Cita.cupoOcupado < Cita.cupoMaximo,   # todavía hay lugar
                 Cita.idCitaMaestra.is_(None),         # no es continuación de otra reserva
                 Cita.fechaCita >= hoy,
-                Cita.fechaCita <= hoy + timedelta(days=DIAS_ADELANTE),
+                Cita.fechaCita <= hoy + timedelta(days=dias_adelante),
                 or_(
                     Cita.fechaCita > hoy,
                     and_(Cita.fechaCita == hoy, Cita.horaCita >= ahora.time()),
@@ -662,6 +665,7 @@ def page_not_found(e):
 @app.route("/index")
 def index():
     id_empresa = id_empresa_sitio()
+    configuracion_pagina = ConfiguracionPagina.query.filter_by(idEmpresa=id_empresa).first() if id_empresa else None
     filtros = obtener_filtros(id_empresa)
     especialistas, servicios = filtros
     horarios_por_dia, error_horarios = obtener_horarios(filtros=filtros)
@@ -688,6 +692,7 @@ def index():
         paises=paises,
         publicidad=obtener_publicidad(),
         resenas=obtener_resenas(),
+        configuracion_pagina=configuracion_pagina,
     )
 
 

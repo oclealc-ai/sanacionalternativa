@@ -91,6 +91,23 @@ class Empresa(db.Model):
     pais    = db.relationship('Pais', backref='empresas')
     vendedor = db.relationship('Vendedor', backref=db.backref('empresas_directas', lazy=True))
 
+
+class ConfiguracionPagina(db.Model):
+    __tablename__ = "configuracion_pagina"
+
+    idConfiguracionPagina = db.Column(db.Integer, primary_key=True, autoincrement=True)
+    idEmpresa = db.Column(db.Integer, db.ForeignKey("empresa.idEmpresa"), nullable=False, unique=True)
+    dominio = db.Column(db.String(253), nullable=True, unique=True)
+    paginaCitaNet = db.Column(db.Boolean, nullable=False, default=False)
+    diasDisponibilidad = db.Column(db.SmallInteger, nullable=False, default=15)
+    colorPrincipal = db.Column(db.String(7), nullable=False, default="#065f46")
+    colorSecundario = db.Column(db.String(7), nullable=False, default="#059669")
+    colorFondo = db.Column(db.String(7), nullable=False, default="#fffcf0")
+    colorTexto = db.Column(db.String(7), nullable=False, default="#292524")
+    colorEncabezado = db.Column(db.String(7), nullable=False, default="#1c1917")
+    colorSuperficie = db.Column(db.String(7), nullable=False, default="#ffffff")
+    colorPie = db.Column(db.String(7), nullable=False, default="#064e3b")
+
     
 class Plan(db.Model):
     __tablename__ = "plan"
